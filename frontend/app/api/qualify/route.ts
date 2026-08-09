@@ -24,11 +24,18 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  console.log("[qualify] Payload received:", JSON.stringify(payload));
+  console.log("[qualify] TRIGGER_SECRET_KEY prefix:", process.env.TRIGGER_SECRET_KEY?.slice(0, 10));
+
   try {
     const handle = await tasks.trigger("qualify-lead", payload);
+    console.log("[qualify] Trigger success, runId:", handle.id);
     return NextResponse.json({ runId: handle.id });
   } catch (error) {
-    console.error("[api/qualify] Failed to trigger qualify-lead task", error);
-    return NextResponse.json({ error: "Failed to start qualification" }, { status: 502 });
+    console.error("[qualify] Trigger.dev SDK error:", error);
+    return NextResponse.json(
+      { error: "Failed to start qualification", detail: error instanceof Error ? error.message : String(error) },
+      { status: 502 }
+    );
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   motion,
   useMotionValueEvent,
@@ -10,7 +10,8 @@ import {
 } from "motion/react";
 import { CLINIC_LOCATIONS, CLINIC_NAME } from "@/lib/types";
 import { useReducedMotion } from "@/lib/useReducedMotion";
-import OrganicBlob from "./OrganicBlob";
+import HeroBackground from "./HeroBackground";
+import { GradientShimmer } from "./ui/gradient-shimmer";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -40,6 +41,7 @@ const pillItem: Variants = {
 };
 
 export default function Hero() {
+  const heroRef = useRef<HTMLElement>(null);
   const { scrollY } = useScroll();
   const badgeOpacity = useTransform(scrollY, [0, 400], [1, 0.3]);
   const reduceMotion = useReducedMotion();
@@ -50,9 +52,12 @@ export default function Hero() {
   });
 
   return (
-    <section className="relative isolate overflow-hidden px-4 pb-12 pt-8 sm:pb-16 sm:pt-10">
-      <OrganicBlob />
-      <div className="relative mx-auto flex max-w-5xl flex-col items-center text-center">
+    <section
+      ref={heroRef}
+      className="relative isolate overflow-hidden px-4 pb-12 pt-8 sm:pb-16 sm:pt-10"
+    >
+      <HeroBackground scrollTarget={heroRef} />
+      <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center text-center">
         <motion.div variants={badgeVariants} initial="hidden" animate="show" className="mb-5">
           <motion.span
             style={reduceMotion ? undefined : { opacity: badgeOpacity }}
@@ -69,7 +74,24 @@ export default function Hero() {
           animate="show"
           className="text-balance text-[clamp(2.75rem,8vw,7rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-ink"
         >
-          {CLINIC_NAME}
+          <GradientShimmer
+            as="span"
+            gradient={[
+              { color: "#16231f", position: 0 },
+              { color: "#0D9488", position: 0.35 },
+              { color: "#14B8A6", position: 0.55 },
+              { color: "#10B981", position: 0.75 },
+              { color: "#16231f", position: 1 },
+            ]}
+            easing="gentle"
+            duration={2.4}
+            spread={2.5}
+            angle={105}
+            pauseBetween={2500}
+            baseColor="#16231f"
+          >
+            {CLINIC_NAME}
+          </GradientShimmer>
         </motion.h1>
 
         <motion.p

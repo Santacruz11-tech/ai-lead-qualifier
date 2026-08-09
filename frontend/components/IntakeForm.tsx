@@ -2,14 +2,16 @@
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "motion/react";
 import PhoneInput, { type Country } from "react-phone-number-input";
 import { getExampleNumber } from "libphonenumber-js";
 import examples from "libphonenumber-js/examples.mobile.json";
+import { ArrowRight, Check, Loader2 } from "lucide-react";
 import "react-phone-number-input/style.css";
 import type { LeadInput } from "@/lib/types";
 import { CLINIC_LOCATIONS } from "@/lib/types";
 import FadeInSection from "./fade-in-section";
+import { DynamicButton } from "./ui/dynamic-button";
+import { GradientShimmer } from "./ui/gradient-shimmer";
 
 const initialForm: LeadInput = {
   fullName: "",
@@ -60,7 +62,7 @@ export default function IntakeForm() {
   const [form, setForm] = useState<LeadInput>(initialForm);
   const [phoneCountry, setPhoneCountry] = useState<Country | undefined>("US");
   const [autoAdjustedTiming, setAutoAdjustedTiming] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const [buttonState, setButtonState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
 
   function update<K extends keyof LeadInput>(key: K, value: LeadInput[K]) {
@@ -85,7 +87,7 @@ export default function IntakeForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
-    setSubmitting(true);
+    setButtonState("sending");
 
     try {
       // "Prefer not to say" is represented locally as "" (see LeadInput comment);
@@ -105,15 +107,55 @@ export default function IntakeForm() {
         throw new Error(data.error ?? "Something went wrong submitting your inquiry.");
       }
 
+      setButtonState("sent");
       const firstName = form.fullName.trim().split(/\s+/)[0];
       const params = new URLSearchParams({ runId: data.runId });
       if (firstName) params.set("name", firstName);
-      router.push(`/result?${params.toString()}`);
+      // Hold the "Sent" state on screen briefly before navigating away —
+      // otherwise the confirmation flashes for a single frame.
+      setTimeout(() => router.push(`/result?${params.toString()}`), 1500);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
-      setSubmitting(false);
+      setButtonState("idle");
     }
   }
+
+  const buttonConfig = {
+    idle: {
+      label: (
+        <GradientShimmer
+          as="span"
+          gradient={[
+            { color: "#FFFFFF", position: 0 },
+            { color: "#A7F3D0", position: 0.3 },
+            { color: "#5EEAD4", position: 0.5 },
+            { color: "#A7F3D0", position: 0.7 },
+            { color: "#FFFFFF", position: 1 },
+          ]}
+          easing="smooth"
+          duration={1.8}
+          spread={3}
+          angle={105}
+          pauseBetween={2000}
+          baseColor="#FFFFFF"
+        >
+          Send to front desk
+        </GradientShimmer>
+      ),
+      icon: <ArrowRight size={18} />,
+      disabled: false,
+    },
+    sending: {
+      label: <span>Sending&hellip;</span>,
+      icon: <Loader2 size={18} className="animate-spin" />,
+      disabled: true,
+    },
+    sent: {
+      label: <span>Sent</span>,
+      icon: <Check size={18} className="text-emerald-200" />,
+      disabled: true,
+    },
+  }[buttonState];
 
   return (
     <section id="intake-form" className="scroll-mt-24 px-4 pb-24 sm:pb-32">
@@ -290,26 +332,20 @@ export default function IntakeForm() {
             </div>
           )}
 
-          <motion.button
+          <DynamicButton
             type="submit"
-            disabled={submitting}
-            whileHover={submitting ? undefined : { y: -2 }}
-            whileTap={submitting ? undefined : { scale: 0.98 }}
+            variant="primary"
+            width="full"
+            stateKey={buttonState}
+            icon={buttonConfig.icon}
+            disabled={buttonConfig.disabled}
+            whileHover={buttonState === "idle" ? { y: -2 } : undefined}
+            whileTap={buttonState === "idle" ? { scale: 0.98 } : undefined}
             transition={{ duration: 0.2 }}
-            className="btn-primary group mx-auto flex w-full max-w-xs items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-ink-faint"
+            className="btn-primary mx-auto !flex w-full max-w-xs !h-auto !gap-2 !rounded-lg !px-4 py-3 !font-semibold text-white disabled:bg-ink-faint"
           >
-            {submitting ? (
-              <>
-                <Spinner />
-                Analyzing&hellip;
-              </>
-            ) : (
-              <>
-                Send to front desk
-                <ArrowIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-              </>
-            )}
-          </motion.button>
+            {buttonConfig.label}
+          </DynamicButton>
         </form>
         </FadeInSection>
       </div>
@@ -367,19 +403,3 @@ function PillOption({
   );
 }
 
-function Spinner() {
-  return (
-    <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
-    </svg>
-  );
-}
-
-function ArrowIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M4 10h12M11 5l5 5-5 5" />
-    </svg>
-  );
-}

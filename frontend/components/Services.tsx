@@ -56,7 +56,14 @@ export default function Services() {
   const reduce = useReducedMotion();
 
   return (
-    <section id="services" className="scroll-mt-24 px-4 py-20 sm:py-28">
+    <section
+      id="services"
+      className="scroll-mt-24 px-4 py-20 sm:py-28"
+      style={{
+        background:
+          "linear-gradient(to bottom, var(--background) 0%, var(--bg-services) 18%, var(--bg-services) 82%, var(--background) 100%)",
+      }}
+    >
       <div className="mx-auto max-w-5xl">
         <div className="mx-auto mb-14 max-w-xl text-center">
           <FadeInSection>

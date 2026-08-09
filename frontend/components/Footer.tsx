@@ -22,7 +22,14 @@ export default function Footer() {
 
   return (
     <FadeInSection>
-      <footer id="contact" className="scroll-mt-24 border-t border-border bg-surface/60 px-4 py-14">
+      <footer
+        id="contact"
+        className="scroll-mt-24 px-4 py-14"
+        style={{
+          background:
+            "linear-gradient(to bottom, var(--background) 0%, var(--bg-footer) 25%, var(--bg-footer) 100%)",
+        }}
+      >
         <div className="mx-auto max-w-5xl">
           <div className="grid gap-10 text-center sm:grid-cols-3 sm:text-left">
             <div>

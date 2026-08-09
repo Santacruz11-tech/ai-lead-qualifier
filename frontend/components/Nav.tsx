@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { Icon } from "@iconify/react";
 import { ArrowRight, Menu, Phone, X } from "lucide-react";
 import { CLINIC_NAME } from "@/lib/types";
@@ -23,13 +23,7 @@ const PHONE_HREF = "tel:+13055550142";
 const LOGO_TEXT = CLINIC_NAME.replace(/\s+Clinic$/i, "");
 
 export default function Nav() {
-  const { scrollY } = useScroll();
-  const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setScrolled(latest > 24);
-  });
 
   function closeMenu() {
     setMenuOpen(false);
@@ -37,13 +31,8 @@ export default function Nav() {
 
   return (
     <>
-      <header
-        className={`sticky top-0 z-40 transition-all duration-300 ${
-          scrolled
-            ? "border-b border-[rgba(22,35,31,0.08)] bg-surface-nav/90 shadow-[0_8px_24px_-18px_rgba(22,35,31,0.35)] backdrop-blur-md"
-            : "border-b border-transparent bg-transparent"
-        }`}
-      >
+      <header className="sticky top-0 z-50 border-b border-[rgba(22,35,31,0.08)] bg-surface-nav/70 shadow-[0_8px_24px_-18px_rgba(22,35,31,0.35)] backdrop-blur-sm">
+
         <div aria-hidden className="h-[3px] w-full bg-linear-to-r from-accent via-accent-hover to-accent" />
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:h-20">
           <a href="#home" className="flex items-center gap-2 text-ink" onClick={closeMenu}>
