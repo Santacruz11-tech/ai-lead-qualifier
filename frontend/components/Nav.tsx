@@ -1,158 +1,151 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Icon } from "@iconify/react";
-import { ArrowRight, Menu, Phone, X } from "lucide-react";
+import { ArrowRight, MapPin, Phone } from "lucide-react";
 import { CLINIC_NAME } from "@/lib/types";
+import { MAIN_PHONE_DISPLAY, MAIN_PHONE_HREF } from "@/lib/clinics";
+import DirectionsDialog from "./DirectionsDialog";
 
 const LOGO_ICON = "mdi:tooth-outline";
 
-const NAV_LINKS = [
-  { label: "Home", href: "#home" },
-  { label: "Services", href: "#services" },
-  { label: "About", href: "#about" },
-  { label: "Contact", href: "#contact" },
+// Quick-jump links, shown only once the bar has condensed into the pill.
+const SECTION_LINKS = [
+  { id: "services", label: "Services" },
+  { id: "reviews", label: "Reviews" },
+  { id: "intake-form", label: "Book" },
+  { id: "location", label: "Hours & Location" },
 ];
 
-const PHONE_DISPLAY = "(305) 555-0142";
-const PHONE_HREF = "tel:+13055550142";
+const ease = [0.16, 1, 0.3, 1] as const;
 
 // Short form for the nav — the full legal name ("Bright Smile Dental Clinic")
 // stays in the Hero; this is a text-logo treatment, not a rename.
 const LOGO_TEXT = CLINIC_NAME.replace(/\s+Clinic$/i, "");
 
+// At the top of the page the bar has no chrome and reads as part of the
+// hero; once the visitor starts scrolling it condenses into a floating
+// glass pill.
 export default function Nav() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [directionsOpen, setDirectionsOpen] = useState(false);
+  const [activeId, setActiveId] = useState<string | null>(null);
 
-  function closeMenu() {
-    setMenuOpen(false);
-  }
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Highlight the link for whichever section crosses the middle of the viewport.
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActiveId(entry.target.id);
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    for (const { id } of SECTION_LINKS) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-[rgba(22,35,31,0.08)] bg-surface-nav/70 shadow-[0_8px_24px_-18px_rgba(22,35,31,0.35)] backdrop-blur-sm">
-
-        <div aria-hidden className="h-[3px] w-full bg-linear-to-r from-accent via-accent-hover to-accent" />
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:h-20">
-          <a href="#home" className="flex items-center gap-2 text-ink" onClick={closeMenu}>
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 sm:px-4">
+        <div
+          className={`pointer-events-auto mx-auto flex max-w-6xl items-center justify-between gap-3 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            scrolled
+              ? "mt-3 h-14 rounded-full border border-white/60 bg-surface/75 pl-4 pr-2 shadow-[0_12px_36px_-14px_rgba(22,35,31,0.35)] backdrop-blur-xl sm:h-16 sm:pl-5"
+              : "mt-0 h-20 rounded-none border border-transparent bg-transparent px-1 sm:h-24"
+          }`}
+        >
+          <a href="#home" className="flex items-center gap-2 text-ink">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-[#faf7f2]">
               <Icon icon={LOGO_ICON} width={18} height={18} />
             </span>
-            <span className="text-base font-semibold tracking-tight">{LOGO_TEXT}</span>
+            <span className="hidden text-base font-semibold tracking-tight min-[380px]:inline">{LOGO_TEXT}</span>
           </a>
 
-          <nav className="hidden items-center gap-8 md:flex">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="nav-link text-sm font-medium text-ink-muted transition-colors duration-200 hover:text-ink"
+          <AnimatePresence>
+            {scrolled && (
+              <motion.nav
+                key="section-links"
+                aria-label="Sections"
+                className="hidden items-center gap-0.5 lg:flex"
+                initial="hidden"
+                animate="show"
+                exit="hidden"
+                variants={{
+                  hidden: { transition: { staggerChildren: 0.03, staggerDirection: -1 } },
+                  show: { transition: { staggerChildren: 0.05, delayChildren: 0.12 } },
+                }}
               >
-                {link.label}
-              </a>
-            ))}
-          </nav>
+                {SECTION_LINKS.map((link) => (
+                  <motion.a
+                    key={link.id}
+                    href={`#${link.id}`}
+                    variants={{
+                      hidden: { opacity: 0, y: -6, filter: "blur(4px)" },
+                      show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.4, ease } },
+                    }}
+                    className={`relative rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-200 ${
+                      activeId === link.id ? "text-accent" : "text-ink-muted hover:text-ink"
+                    }`}
+                  >
+                    {activeId === link.id && (
+                      <motion.span
+                        layoutId="nav-active"
+                        className="absolute inset-0 rounded-full bg-accent-soft"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      />
+                    )}
+                    <span className="relative">{link.label}</span>
+                  </motion.a>
+                ))}
+              </motion.nav>
+            )}
+          </AnimatePresence>
 
-          <div className="hidden items-center gap-5 md:flex">
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
             <a
-              href={PHONE_HREF}
-              className="flex items-center gap-1.5 text-sm font-medium text-ink-muted transition-colors duration-200 hover:text-ink"
+              href={MAIN_PHONE_HREF}
+              aria-label={`Call ${MAIN_PHONE_DISPLAY}`}
+              className="flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-muted transition-colors duration-200 hover:bg-accent-soft hover:text-ink"
             >
               <Phone className="h-4 w-4" strokeWidth={1.8} />
-              {PHONE_DISPLAY}
+              <span className={scrolled ? "hidden xl:inline" : "hidden lg:inline"}>{MAIN_PHONE_DISPLAY}</span>
             </a>
+
+            <button
+              type="button"
+              onClick={() => setDirectionsOpen(true)}
+              aria-label="Directions"
+              className="flex h-10 items-center gap-1.5 rounded-full border border-ink/15 px-3 text-sm font-medium text-ink transition-colors duration-200 hover:border-accent/40 hover:bg-accent-soft sm:px-4"
+            >
+              <MapPin className="h-4 w-4" strokeWidth={1.8} />
+              <span className="hidden sm:inline">Directions</span>
+            </button>
+
             <a
               href="#intake-form"
-              className="btn-primary group inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold text-white"
+              className="btn-primary group inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold text-white"
             >
-              Book Appointment
+              <span className="sm:hidden">Book</span>
+              <span className="hidden sm:inline">Book Appointment</span>
               <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
             </a>
           </div>
-
-          <button
-            type="button"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Open menu"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-ink transition-colors duration-200 hover:bg-accent-soft md:hidden"
-          >
-            <Menu className="h-5 w-5" strokeWidth={1.8} />
-          </button>
         </div>
       </header>
 
-      <AnimatePresence>
-        {menuOpen && (
-          <>
-            <motion.div
-              key="backdrop"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={closeMenu}
-              className="fixed inset-0 z-40 bg-ink/40 md:hidden"
-            />
-            <motion.div
-              key="panel"
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed inset-y-0 right-0 z-50 flex w-72 max-w-[80vw] flex-col gap-8 bg-surface p-6 shadow-[0_1px_2px_rgba(22,35,31,0.04),0_12px_32px_-16px_rgba(22,35,31,0.12)] md:hidden"
-            >
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-ink">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-[#faf7f2]">
-                    <Icon icon={LOGO_ICON} width={18} height={18} />
-                  </span>
-                  <span className="text-base font-semibold tracking-tight">{LOGO_TEXT}</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={closeMenu}
-                  aria-label="Close menu"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-ink transition-colors duration-200 hover:bg-accent-soft"
-                >
-                  <X className="h-5 w-5" strokeWidth={1.8} />
-                </button>
-              </div>
-
-              <nav className="flex flex-col gap-1">
-                {NAV_LINKS.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    onClick={closeMenu}
-                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-ink-muted transition-colors duration-200 hover:bg-accent-soft hover:text-ink"
-                  >
-                    {link.label}
-                  </a>
-                ))}
-              </nav>
-
-              <div className="mt-auto flex flex-col gap-3 border-t border-border pt-6">
-                <a
-                  href={PHONE_HREF}
-                  className="flex items-center gap-1.5 text-sm font-medium text-ink-muted transition-colors duration-200 hover:text-ink"
-                >
-                  <Phone className="h-4 w-4" strokeWidth={1.8} />
-                  {PHONE_DISPLAY}
-                </a>
-                <a
-                  href="#intake-form"
-                  onClick={closeMenu}
-                  className="btn-primary group flex items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-center text-sm font-semibold text-white"
-                >
-                  Book Appointment
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
-                </a>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+      <DirectionsDialog open={directionsOpen} onClose={() => setDirectionsOpen(false)} />
     </>
   );
 }

@@ -21,13 +21,6 @@
   --cold: #778580;
   --cold-soft: #eef1f0;
   --cold-text: #64706c;
-
-  /* Section-local background tones. Sections blend into these from
-     --background at their own top/bottom edges (see Services.tsx,
-     Footer.tsx) instead of each owning a hard-edged bg-color, so the
-     page reads as one continuous canvas rather than stacked panels. */
-  --bg-services: #e9f0eb;
-  --bg-footer: #fdfcfa;
 }
 
 @theme inline {
@@ -173,4 +166,66 @@ body {
 
 .phone-input-wrapper .PhoneInputInput::placeholder {
   color: var(--ink-faint);
+}
+
+/* Reviews marquee: the track renders the list twice, so sliding it by half
+   its width loops seamlessly. Moves left-to-right like the La Milpa reviews. */
+@keyframes reviews-marquee {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Lava-lamp background (LavaBackground.tsx): blobs drift and morph very
+   slowly; particles rise from the bottom like wax bubbles. */
+.lava-blob {
+  opacity: 0.32;
+  border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%;
+  animation: lava-float 50s ease-in-out infinite alternate;
+  will-change: transform, border-radius;
+}
+
+@keyframes lava-float {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+    border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%;
+  }
+  50% {
+    transform: translate(calc(var(--dx) * 0.5), var(--dy)) scale(1.15) rotate(40deg);
+    border-radius: 60% 40% 35% 65% / 55% 62% 38% 45%;
+  }
+  100% {
+    transform: translate(var(--dx), calc(var(--dy) * 0.4)) scale(0.9) rotate(80deg);
+    border-radius: 38% 62% 55% 45% / 40% 52% 48% 60%;
+  }
+}
+
+.lava-particle {
+  opacity: 0;
+  filter: blur(1px);
+  animation: lava-rise 50s linear infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes lava-rise {
+  0% {
+    transform: translate(0, 10vh) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate(3vw, -50vh) scale(1);
+  }
+  85% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: translate(-2vw, -110vh) scale(0.7);
+    opacity: 0;
+  }
 }

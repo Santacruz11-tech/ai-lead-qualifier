@@ -158,10 +158,10 @@ export default function IntakeForm() {
   }[buttonState];
 
   return (
-    <section id="intake-form" className="scroll-mt-24 px-4 pb-24 sm:pb-32">
+    <section id="intake-form" className="scroll-mt-24 px-4 py-16 sm:py-24">
       <div className="mx-auto w-full max-w-2xl">
-        <FadeInSection className="mb-8 text-center">
-          <h2 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+        <FadeInSection className="mb-12 text-center">
+          <h2 className="text-balance text-4xl font-semibold tracking-tight text-ink sm:text-6xl">
             Tell us what&rsquo;s going on
           </h2>
           <p className="mt-3 text-balance text-ink-muted">

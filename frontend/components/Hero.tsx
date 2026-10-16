@@ -8,12 +8,18 @@ import {
   useTransform,
   type Variants,
 } from "motion/react";
+import { MapPin } from "lucide-react";
 import { CLINIC_LOCATIONS, CLINIC_NAME } from "@/lib/types";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import HeroBackground from "./HeroBackground";
 import { GradientShimmer } from "./ui/gradient-shimmer";
 
 const ease = [0.16, 1, 0.3, 1] as const;
+
+// Explicit two-line split so the title keeps its stacked shape at every
+// width instead of stretching into one long line on wide screens.
+const titleWords = CLINIC_NAME.split(" ");
+const HERO_TITLE = [titleWords.slice(0, 2).join(" "), titleWords.slice(2).join(" ")].join("\n");
 
 const badgeVariants: Variants = {
   hidden: { opacity: 0, y: -16 },
@@ -54,16 +60,19 @@ export default function Hero() {
   return (
     <section
       ref={heroRef}
-      className="relative isolate overflow-hidden px-4 pb-12 pt-8 sm:pb-16 sm:pt-10"
+      className="relative isolate flex min-h-[100svh] flex-col justify-center overflow-hidden px-4 pb-20 pt-[calc(5rem+5svh)]"
     >
       <HeroBackground scrollTarget={heroRef} />
       <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center text-center">
-        <motion.div variants={badgeVariants} initial="hidden" animate="show" className="mb-5">
+        <motion.div variants={badgeVariants} initial="hidden" animate="show" className="mb-7">
           <motion.span
             style={reduceMotion ? undefined : { opacity: badgeOpacity }}
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/80 px-3.5 py-1.5 font-mono text-[0.7rem] tracking-[-0.01em] text-ink-muted shadow-sm backdrop-blur"
+            className="inline-flex items-center gap-2.5 rounded-full border border-ink/15 bg-white/30 px-4 py-2 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-muted backdrop-blur-sm"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inset-0 animate-ping rounded-full bg-accent opacity-60" />
+              <span className="relative h-1.5 w-1.5 rounded-full bg-accent" />
+            </span>
             Patient intake, triaged in minutes
           </motion.span>
         </motion.div>
@@ -72,7 +81,7 @@ export default function Hero() {
           variants={titleVariants}
           initial="hidden"
           animate="show"
-          className="text-balance text-[clamp(2.75rem,8vw,7rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-ink"
+          className="text-balance text-[clamp(3rem,min(8vw,12.5svh),6.75rem)] font-semibold leading-[0.95] tracking-[-0.035em] text-ink"
         >
           <GradientShimmer
             as="span"
@@ -89,8 +98,9 @@ export default function Hero() {
             angle={105}
             pauseBetween={2500}
             baseColor="#16231f"
+            style={{ whiteSpace: "pre-line" }}
           >
-            {CLINIC_NAME}
+            {HERO_TITLE}
           </GradientShimmer>
         </motion.h1>
 
@@ -98,7 +108,7 @@ export default function Hero() {
           variants={subtitleVariants}
           initial="hidden"
           animate="show"
-          className="mt-5 max-w-xl text-balance text-lg text-ink-muted sm:text-xl"
+          className="mt-6 max-w-2xl text-balance text-lg leading-relaxed text-ink-muted sm:text-xl"
         >
           Tell us what&rsquo;s going on. Our front desk calls back the people who
           need us most first &mdash; same-day emergencies before routine cleanings.
@@ -108,15 +118,15 @@ export default function Hero() {
           variants={pillsContainer}
           initial="hidden"
           animate="show"
-          className="mt-6 flex flex-wrap items-center justify-center gap-2.5"
+          className="mt-8 flex flex-wrap items-center justify-center gap-3"
         >
           {CLINIC_LOCATIONS.map((loc) => (
             <motion.span
               key={loc}
               variants={pillItem}
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-1.5 text-sm font-medium text-ink-muted shadow-sm"
+              className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/30 px-5 py-2.5 text-xs font-medium uppercase tracking-[0.16em] text-ink backdrop-blur-sm transition-colors duration-200 hover:border-accent/40 hover:bg-accent-soft/60"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+              <MapPin className="h-3.5 w-3.5 text-accent" strokeWidth={2} />
               {loc}
             </motion.span>
           ))}
